@@ -369,6 +369,11 @@ and measures that build's margin. The CYD then reads 17.0 KB without a plugin an
 linker puts the literals of many functions together in pools, C code of ESP-IDF and LVGL among them, so the tightest
 are no longer functions of main.cpp, and a plugin took 0.5 KB of the margin instead of 27. The unit costs the CYD 1.5
 KB of flash.
+On 2026-12-23 ESPHome 2026.12 (GCC 15, whose code is a little larger) failed the link of the SenseCAP Indicator on
+`climate_scale`: the climate card's drawing went to `climate_view.cpp`. The reTerminal Sticky then had 4.6 KB left on
+`render_graph` and the 4-inch Guition 8.8 KB: it went to `graph_tile.cpp`, and the margins of main.cpp there are 42.6 KB
+and 48.4 KB. The tightest is now LVGL's own `lv_draw_sw_mask.c` on the CYD, 12.9 KB. The two units cost the CYD 2.4 KB of
+flash (1,856,192 bytes on 2026.12, 1,848,528 on 2026.11: 91 % of its slot).
 A unit of its own that includes `runtime_tiles.h` (or any header with an `SD_GLOBAL`) says
 `#define SD_GLOBALS_ELSEWHERE` before its first include: the headers' globals with a constructor are defined in
 main.cpp alone (`components/smart_display/sd_global.h`). As `inline` variables they gave every such unit its own
