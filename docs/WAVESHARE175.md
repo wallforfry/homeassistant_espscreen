@@ -8,7 +8,10 @@ connector for a 3.7 V lithium cell, on an ESP32-S3R8 with 16 MB flash and
 
 The package is `packages/waveshare175.yaml`, the checkout entry
 `checkout/waveshare175.yaml`. Both combine `packages/core.yaml` with
-`packages/boards/waveshare-esp32s3-175.yaml`.
+`packages/boards/waveshare-esp32s3-175.yaml`. A Device Builder that
+does not clone the repository builds from
+`packages/waveshare175-fork.yaml`, which takes fonts and
+`smart_display` from this fork.
 
 The circular frame is adapted from kegelmeier's experimental round layout
 for the LILYGO H0175Y003AM, which uses the same CO5300 466 x 466 panel
@@ -59,9 +62,55 @@ standby and Home Assistant still need a person with the board.
 
 The released Tessera app builds from `MaxGramser/homeassistant_espscreen`.
 That release does not list this board, and its firmware has no round layout.
-Build and flash from this branch with `checkout/waveshare175.yaml`. Do not
-press Update in the upstream app for this screen: a rebuild would fetch
-upstream components, which do not have this board's round layout. After the
-screen is on Wi-Fi, add it to Home Assistant's ESPHome integration by hand.
-The app can then send tiles if it accepts the screen, but New screen will
-not offer the board and the editor will draw a square 2 by 2 page.
+Build and flash from this branch with `checkout/waveshare175.yaml`, or
+paste the Device Builder YAML below into a Device Builder that is not
+the one the upstream app writes. Do not press Update in the upstream app
+for this screen: a rebuild would fetch upstream components, which do not
+have this board's round layout. After the screen is on Wi-Fi, add it to
+Home Assistant's ESPHome integration by hand. The app can then send tiles
+if it accepts the screen, but New screen will not offer the board and the
+editor will draw a square 2 by 2 page.
+
+## Device Builder, without a clone
+
+Create a new device in ESPHome Device Builder and replace its YAML with
+the file below. Keep the API encryption key and the OTA password Device
+Builder generated for that device. Wi-Fi comes from `secrets.yaml`
+(`wifi_ssid`, `wifi_password`). Change the fallback hotspot password.
+`refresh: 0s` fetches this branch again on every build.
+
+```yaml
+substitutions:
+  DEVICE_NAME: waveshare175
+  DEVICE_FRIENDLY_NAME: Waveshare 1.75
+
+packages:
+  display:
+    url: https://github.com/wallforfry/homeassistant_espscreen
+    ref: cursor/waveshare-amoled-175-43ff
+    files: [packages/waveshare175-fork.yaml]
+    refresh: 0s
+
+api:
+  encryption:
+    key: "PASTE_THE_API_KEY_DEVICE_BUILDER_GENERATED"
+
+ota:
+  - platform: esphome
+    password: "PASTE_THE_OTA_PASSWORD_DEVICE_BUILDER_GENERATED"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: "Tessera ${DEVICE_FRIENDLY_NAME}"
+    password: "PASTE_A_HOTSPOT_PASSWORD"
+
+captive_portal:
+```
+
+If the upstream Tessera app and this Device Builder share one ESPHome
+folder, the app can rewrite the device YAML or offer an update that
+points the screen back at the upstream repository. Keep this device in
+a Device Builder the app does not manage.
