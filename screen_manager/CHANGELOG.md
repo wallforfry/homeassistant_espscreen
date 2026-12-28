@@ -1,4 +1,5 @@
 ## Unreleased
+- **Round screens keep their tile proportions in the editor.** The grid now matches the firmware's circular layout, and app-side drawing uses the round shape too. Updating the app is enough.
 - **A screen also builds with ESPHome 2026.12.** Whoever builds a screen in their own ESPHome Device Builder can move it to 2026.12; before, the build stopped and asked for 2026.11. Tessera itself keeps building with its own ESPHome 2026.11.1. ESPHome 2026.12 keeps small settings on the screen in a new form, so going back to 2026.11 afterwards resets them.
 - **A new board, experimental: the Waveshare ESP32-S3-Touch-AMOLED-1.75.** The round 1.75-inch 466 × 466 AMOLED with CO5300 and CST9217. Choose it in **New screen**. The circular layout follows the round-display work of kegelmeier for the same panel. Display, touch and Home Assistant still need a try on the board; [the board's page](docs/WAVESHARE175.md) says what is not tried yet.
 
