@@ -36,8 +36,8 @@ for the LILYGO H0175Y003AM, which uses the same CO5300 466 x 466 panel
 
 The official Arduino HelloWorld lights the panel without programming the
 AXP2101, and the schematic ties the LCD connector to VCC3V3. The board file
-therefore does not switch a separate display enable pin. ESPHome 2026.11.1
-has no `axp2101` component, so the battery level is not read yet.
+therefore does not switch a separate display enable pin. The board file
+reads the AXP2101 battery registers with local template sensors.
 
 The wiki page's "FT3168" line is a copy error: the same page, the
 schematic, the hardware reference and the BSP all name the CST9217.
@@ -49,9 +49,21 @@ schematic, the hardware reference and the BSP all name the CST9217.
   inside the circle.
 - The 1.75 inches are the diameter, so `DISPLAY_DPI` is 266.286.
 - Brightness goes to the panel as a command. Standby after 60 s is dark.
-- BOOT toggles standby. Wake when moved is on at first.
-- Not included: speaker, microphones, TF card, RTC, battery percentage,
-  the PWR key, the GPS of the -G variant.
+- BOOT toggles standby and is the Home Assistant binary sensor **Button**
+  (`board_button`, GPIO0, active low, 20 ms debounce). Wake when moved is on at first.
+- PWR is the Home Assistant binary sensor **Power Button** (`board_power_button`):
+  TCA9554 at 0x20 on `touch_bus`, INPUT register 0x00, bit 4 (EXIO4/SYS_OUT),
+  high while pressed. It is sampled every 20 ms with 20 ms debounce; a failed
+  read invalidates its state and logs one warning per failure episode.
+  This reader writes no expander configuration or output registers, including
+  those shared with codec control. No second `pca9554` owner is installed.
+  PWR adds no local standby action; the AXP2101 still controls hardware power.
+- The board declares the speaker, microphones and battery telemetry;
+  their operation still needs a hardware test.
+- Not included: TF card, RTC, the GPS of the -G variant.
+
+Button validation (2026-12-29): the firmware with the button change compiled
+with ESPHome 2026.12.2, but the PWR button has not yet been tested on hardware.
 
 ## Tried
 

@@ -23,6 +23,7 @@ packages:
   snapshot: !include ../features/snapshot.yaml
   # The BOOT key, GPIO0, as the standby key.
   standby_key: !include ../features/standby-key.yaml
+  power_key: !include ../hardware/parts/tca9554-key.yaml
   # The QMI8658 wakes the screen when the board is picked up.
   wake_when_moved: !include ../features/wake-when-moved.yaml
   # The two microphones (an ES7210) and the loudspeaker (an ES8311) as the screen's audio: parts,
@@ -35,6 +36,9 @@ substitutions:
   DEVICE_NAME: "waveshare175-new"
   DEVICE_FRIENDLY_NAME: "My Waveshare 1.75"
   STANDBY_KEY_PIN: GPIO0
+  TCA9554_KEY_I2C: touch_bus
+  TCA9554_KEY_ADDRESS: "0x20"
+  TCA9554_KEY_PIN: "4"
   WAKE_WHEN_MOVED_AT_FIRST: RESTORE_DEFAULT_ON
 
   # The audio: the ES8311 that drives the speaker and the ES7210 that reads the two microphones share

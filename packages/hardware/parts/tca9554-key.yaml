@@ -1,0 +1,27 @@
+# A read-only key on a shared TCA9554. The board supplies its bus, address and input bit.
+# PCA9554 setup resets every direction and output latch, including lines used by the audio codec.
+# Read only INPUT (0x00); leave polarity, directions, output latches and the PMIC untouched.
+binary_sensor:
+  - platform: template
+    id: board_power_button
+    name: "Power Button"
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          uint8_t reg = 0x00, inputs = 0;
+          static bool failed = false;
+          static bool have_previous = false, previous_pressed = false;
+          if (id(${TCA9554_KEY_I2C}).write_readv(${TCA9554_KEY_ADDRESS}, &reg, 1, &inputs, 1) != esphome::i2c::ERROR_OK) {
+            if (!failed) ESP_LOGW("power_key", "TCA9554 input read failed");
+            failed = true;
+            have_previous = false;
+            id(board_power_button).invalidate_state();
+            return;
+          }
+          failed = false;
+          bool pressed = (inputs & (1u << ${TCA9554_KEY_PIN})) != 0;
+          if (have_previous && pressed == previous_pressed) id(board_power_button).publish_state(pressed);
+          previous_pressed = pressed;
+          have_previous = true;
