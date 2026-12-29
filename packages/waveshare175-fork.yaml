@@ -1,0 +1,34 @@
+# ESP Screens - the package a Waveshare ESP32-S3-Touch-AMOLED-1.75 builds
+# from this fork, for an ESPHome Device Builder that does not clone the
+# repository. packages/waveshare175.yaml is the published entry and pulls
+# fonts and smart_display from MaxGramser upstream; this file pulls both
+# from wallforfry/homeassistant_espscreen on the branch named below.
+#
+# A Device Builder device includes this file over GitHub:
+#   packages:
+#     display:
+#       url: https://github.com/wallforfry/homeassistant_espscreen
+#       ref: cursor/waveshare-amoled-175-43ff
+#       files: [packages/waveshare175-fork.yaml]
+#       refresh: 0s
+# refresh 0s fetches the branch again on every build, so a later commit
+# on the branch is in the next firmware. docs/WAVESHARE175.md has the
+# device YAML to paste.
+substitutions:
+  GITHUB_REF: "cursor/waveshare-amoled-175-43ff"
+  FONT_DIR: "https://raw.githubusercontent.com/wallforfry/\
+    homeassistant_espscreen/${GITHUB_REF}/fonts"
+
+packages:
+  core: !include core.yaml
+  board: !include boards/waveshare-esp32s3-175.yaml
+  hotspot: !include features/hotspot.yaml
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/wallforfry/homeassistant_espscreen.git
+      ref: ${GITHUB_REF}
+      path: components
+    refresh: 0s
+    components: [es7210_extended, esp_aec, smart_display]

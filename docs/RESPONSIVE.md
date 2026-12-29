@@ -22,7 +22,8 @@ In its board file under `packages/boards/`, next to its hardware:
 | `PANEL_W`, `PANEL_H` | the panel's own pixels; the display block always drives it at this size |
 | `ROTATION_LANDSCAPE` | the LVGL angle that lays that panel out lying down (a CYD 90, a Waveshare 0) |
 | `LVGL_ROTATION` | which way this screen hangs when it starts; Tessera writes it when the screen is set up, and since firmware 0.53.0 the editor stands it up or lays it down later ("The grid a screen is given") |
-| `DISPLAY_DPI` | diagonal pixels / diagonal inches (the CYD 2.8″: 143, the Guition 4.0″: 170) |
+| `DISPLAY_DPI` | diagonal pixels / diagonal inches (the CYD 2.8″: 143, the Guition 4.0″: 170). On round glass the inches are the diameter, so the density is the side in pixels over that diameter |
+| `DISPLAY_SHAPE` | `rect` unless the glass is round; `round` keeps the tiles, the top bar and the page bar inside the circle (`display_shape.h`) |
 | the look (`packages/looks/`) | `standard` (the Guition's sizes) or `compact` (the CYD's, for glass too small for the standard); the board file includes one |
 | `GRID_COLS`, `GRID_ROWS` | the cells of a page lying down a screen starts with: the best for this glass, the one New screen suggests |
 | `GRID_COLS_PORTRAIT`, `GRID_ROWS_PORTRAIT` | the same standing up (a square board repeats the first pair) |
@@ -491,6 +492,14 @@ a phone): a wider page made an iPhone's Home Assistant app draw the whole editor
 Inside a card the editor draws nothing of its own: every card is the firmware's own drawing, cut from the editor's
 firmware preview at the glass's own pixels and scaled by the page's zoom (docs/EMULATOR_ARCHITECTURE.md, "The page
 editor's own cards"). A card carried in a drag keeps all of it: it is carried in a copy of its glass.
+
+On circular glass the generated frame uses `tile_grid_lvgl.h`'s `grid_bind` parameters for `display_shape::home`,
+including the grid container's side padding. The spacing records the bottom inset with and without pagination,
+as `place_page` sizes them. On the 466 x 466 compact glass, the tiles occupy x=50, y=119, width=366 and height=228
+with pagination, or height=218 without it. `web/tests/firmware-geometry.spec.ts` selects the round firmware path
+before comparing these bounds; both browser and app drawing receive the glass's form.
+Saved preview screens read their board's current form and spacing from the full inventory, keeping their own grid
+and page document.
 
 ## What is still open, and the way it becomes durable
 

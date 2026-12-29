@@ -43,7 +43,7 @@ COMPONENT, GENERATED = ROOT / 'components/smart_display', ROOT / 'web/wasm/gener
 EXPORTS = ['fonts', 'init', 'receive', 'next_action', 'action_response', 'time', 'touch', 'cancel', 'render', 'frame', 'page', 'diagnostics', 'layout',
            'next_image', 'image_buffer', 'image_ready', 'pictures', 'card', 'card_builds', 'dark', 'language',
            'settings', 'extras', 'settings_controls', 'next_setting', 'keep_pages',
-           'plugin', 'plugin_abi', 'show', 'still', 'cards', 'glass', 'inks', 'saver']
+           'plugin', 'plugin_abi', 'show', 'still', 'cards', 'glass', 'inks', 'shape', 'saver']
 
 
 def sources(tier):
@@ -54,7 +54,8 @@ def sources(tier):
             GENERATED / 'image/bmp_decoder.cpp', GENERATED / 'image/image_decoder.cpp',
             *[COMPONENT / f'{name}.cpp' for name in ('kit', 'page_receiver', 'picture_loader', 'media_library', 'tile_panel', 'clock_tile', 'energy_view',
                                                      'calendar_view', 'meter_view', 'button_view', 'weather_view', 'cover_view', 'vacuum_view',
-                                                     'spot_view', 'spot_modes', 'settings_screen', 'plugin_host', 'dissolve', 'screen_hooks')],
+                                                     'spot_view', 'spot_modes', 'climate_view', 'graph_tile',
+                                                     'settings_screen', 'plugin_host', 'dissolve', 'screen_hooks')],
             *[path for unit in units for path in [COMPONENT / f'module_{unit}.cpp'] if path.is_file()]]
 
 
